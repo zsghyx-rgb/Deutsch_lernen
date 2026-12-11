@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>德语助手</title><meta name="app-version" content="v44"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>德语助手</title><meta name="app-version" content="v45"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f4ee;--card:#fffdf8;--tx:#23282c;--mu:#6b7378;--ln:#e2ddd0;--pr:#1f5f8b;--ok:#2e7d4f;--hl:#fff3c4;--er:#b3392f}
 :root[data-t=dark]{--bg:#14191d;--card:#1c2329;--tx:#e8e6df;--mu:#98a1a7;--ln:#2d363d;--pr:#5aa6d6;--ok:#58b27a;--hl:#4a4217;--er:#e27a70}
@@ -137,6 +137,14 @@ button.seg1{border:1px solid var(--ln);border-radius:9px}.seg button.on,button.s
 .pbdot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--pr);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px #0006;opacity:.93}
 .pbov:not(.ld) .pbdot{visibility:hidden}.pbdot.on{background:var(--ok);transform:translate(-50%,-50%) scale(1.15)}
 .pbov.adj .pbdot{touch-action:none;cursor:grab;font-size:14px;font-weight:700}.pbpara.on{background:var(--hl);border-radius:8px}
+#pb.full{background:#000}
+.pbftop{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px;background:#111;color:#fff;flex:none}
+.pbftop .g{min-width:0;font-size:14px}.pbftop button{min-height:34px;min-width:34px;padding:0 9px;font-size:15px;background:#2c2c2c;color:#fff;border:0;border-radius:8px}.pbftop button:disabled{opacity:.35}
+.pbstage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-user-select:none;user-select:none}
+.pbstage .pbov{margin:0;border-radius:0;max-width:none;flex:none;background:#000;position:relative}.pbstage .pbov img{width:100%;height:100%;object-fit:fill;min-height:0;-webkit-touch-callout:none}
+.pbstage .pbdot{width:38px;height:38px;min-height:38px}
+.pbcap{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:48%;overflow:auto;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 4px 18px #000a;z-index:3;-webkit-user-select:text;user-select:text}
+.pbcap[hidden]{display:none}.pbcap .pbs{font-size:calc(var(--pbfs)*.9);line-height:1.6}.pbcr{display:flex;gap:6px;align-items:flex-start}
 </style></head><body>
 <div id="app"></div><nav><div id="nv"></div></nav><div id="ov"></div><div id="sh"></div><div id="ts"></div><button id="clr" data-a="qclear" aria-label="清除输入" hidden>✕</button><div id="kid" hidden></div><div id="pb" hidden></div>
 <script>
@@ -1338,8 +1346,16 @@ const SPKI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="
 const rdm=()=>C.ui.pbRd==='dezh'?'dezh':'de',vw=()=>C.ui.pbView==='over'?'over':'under';
 function dotH(p,i,n){const x=p.ax!=null?p.ax:.07,y=p.ay!=null?p.ay:(i+.5)/n*.9+.05;return '<button class="pbdot" data-a="pbsay" data-p="'+i+'" style="left:'+(x*100).toFixed(2)+'%;top:'+(y*100).toFixed(2)+'%" aria-label="朗读第 '+(i+1)+' 句">'+(RD.adj?'<span>'+(i+1)+'</span>':SPKI.replace('width="22" height="22"','width="18" height="18"'))+'</button>'}
 const sg=(a,cur,arr)=>'<div class="seg">'+arr.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
-function fitImg(){const im=$('#pbimg'),w=$('#pbov');if(!im)return;const f=()=>{if(w){w.classList.add('ld');if(im.naturalWidth)w.style.maxWidth=Math.round(innerHeight*.8*im.naturalWidth/im.naturalHeight)+'px'}};if(im.complete&&im.naturalWidth)f();else im.onload=f}
-function rdr(keep){const b=curBk();if(!b)return closeRd();const pg=b.pages[RD.i],n=b.pages.length,fs=C.ui.pbFs||24,sc=$('#pbbody'),top=sc?sc.scrollTop:0,ov=vw()==='over',has=pg.st==='ok'&&pg.paras&&pg.paras.length;el.style.setProperty('--pbfs',fs+'px');
+function fitImg(){if($('#pbstage'))return fitFull();const im=$('#pbimg'),w=$('#pbov');if(!im)return;const f=()=>{if(w){w.classList.add('ld');if(im.naturalWidth)w.style.maxWidth=Math.round(innerHeight*.8*im.naturalWidth/im.naturalHeight)+'px'}};if(im.complete&&im.naturalWidth)f();else im.onload=f}
+function capH(){const pg=curPg(),p=pg&&pg.paras&&pg.paras[RD.cap];if(!p)return '';return '<div class="pbcr"><div class="pbs" lang="de">'+wordsH(p.de,RD.cap)+'</div><div class="pbbt"><button class="i" data-a="pbsay" data-p="'+RD.cap+'" aria-label="再读一遍">'+SPKI+'</button><button class="i pbz'+(RD.capZh?' on':'')+'" data-a="pbcz" aria-label="翻译成中文">译</button><button class="i" data-a="pbcx" aria-label="关闭">✕</button></div></div>'+(RD.capZh?'<div class="pbzh" lang="zh">'+(p.zh?esc(p.zh):'翻译中…')+'</div>':'')+'<p class="mu xs" style="margin:6px 0 0">点单词查看意思</p>'}
+function updCap(){const c=$('#pbcap');if(!c)return;if(RD.cap==null||RD.adj){c.hidden=true;c.innerHTML='';return}c.hidden=false;c.innerHTML=capH()}
+function fitFull(){const st=$('#pbstage'),im=$('#pbimg'),w=$('#pbov');if(!st||!im||!w)return;const f=()=>{if(!im.naturalWidth)return;const k=Math.min(st.clientWidth/im.naturalWidth,st.clientHeight/im.naturalHeight);w.style.width=Math.floor(im.naturalWidth*k)+'px';w.style.height=Math.floor(im.naturalHeight*k)+'px';w.classList.add('ld')};if(im.complete&&im.naturalWidth)f();else im.onload=f}
+function rdrFull(b,pg,n,has){const fs=C.ui.pbFs||24,src=RD.url?' src="'+RD.url+'"':'';
+const top=RD.adj?'<div class="pbftop"><div class="g">拖动按钮，放到对应句子旁边</div><button data-a="pbadj">完成</button></div>':'<div class="pbftop"><button data-a="pbclose" aria-label="返回书架">✕</button><button data-a="pbprev" aria-label="上一页" '+(RD.i?'':'disabled')+'>‹</button><div class="g" style="flex:1;text-align:center">'+(RD.i+1)+' / '+n+'</div><button data-a="pbnext" aria-label="下一页" '+(RD.i<n-1?'':'disabled')+'>›</button><button data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv" style="color:#bbb">'+fs+'</span><button data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button data-a="pbmenu" aria-label="更多">☰</button></div>';
+let st='';if(!has)st='<div class="pbcap">'+(pg.st==='run'?'识别中…':pg.st==='ok'?'这一页没有识别到文字。<div class="row"><button data-a="pbedit">手动输入</button></div>':(pg.err?esc(pg.err):'这一页还没有识别文字')+'<div class="row"><button class="p" data-a="pbre">识别本页</button><button data-a="pbedit">手动输入</button></div>')+'</div>';
+el.innerHTML=top+'<div class="pbstage" id="pbstage"><div class="pbov'+(RD.adj?' adj':'')+'" id="pbov"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+src+'>'+(has?pg.paras.map((p,i)=>dotH(p,i,pg.paras.length)).join(''):'')+'</div>'+st+'<div class="pbcap" id="pbcap" hidden></div></div>';
+updCap();fitImg();if(has&&!RD.adj&&pg.paras.some(p=>p.ax==null)&&!RD.wn[RD.i]){RD.wn[RD.i]=1;toast('这一页没有位置信息，按钮是顺序排列的：在 ☰ 里可“调整按钮位置”或重新识别')}}
+function rdr(keep){const b=curBk();if(!b)return closeRd();const pg=b.pages[RD.i],n=b.pages.length,fs=C.ui.pbFs||24,sc=$('#pbbody'),top=sc?sc.scrollTop:0,ov=vw()==='over',has=pg.st==='ok'&&pg.paras&&pg.paras.length;el.style.setProperty('--pbfs',fs+'px');el.classList.toggle('full',ov);if(ov)return rdrFull(b,pg,n,has);
 const src=RD.url?' src="'+RD.url+'"':'';let body='';
 if(ov)body+='<div class="pbov'+(RD.adj?' adj':'')+'" id="pbov"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+src+'>'+(has?pg.paras.map((p,i)=>dotH(p,i,pg.paras.length)).join(''):'')+'</div>';
 else if(onf('pbImg'))body+='<div class="pbiw'+(RD.z?' z':'')+'" data-a="pbzoom"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+src+'></div>';
@@ -1352,12 +1368,12 @@ else t+='<p class="mu">'+(pg.err?esc(pg.err):'这一页还没有识别文字')+'
 el.innerHTML='<div class="pbtop"><button data-a="pbclose">‹ 书架</button><div class="g pbtt">'+esc(b.title)+' <span class="mu">'+(RD.i+1)+'/'+n+'</span></div><button class="i" data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv">'+fs+'</span><button class="i" data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button class="i" data-a="pbmenu" aria-label="更多">☰</button></div><div class="bar"><i style="width:'+((RD.i+1)/n*100)+'%"></i></div><div class="pbmode">'+sg('pbview',vw(),[['under','图文分开'],['over','图上点读']])+sg('pbrd',rdm(),[['de','读德语'],['dezh','德语+中文']])+(ov&&has?'<button class="seg1'+(RD.adj?' on':'')+'" data-a="pbadj">调整位置</button>':'')+'</div><div class="pbbody" id="pbbody">'+body+t+'</div></div><div class="pbbot"><button data-a="pbprev" '+(RD.i?'':'disabled')+'>‹ 上一页</button><button class="p" id="pbplay" data-a="pbplay">'+(S.playing?'⏹ 停止':'🔊 朗读本页')+'</button><button data-a="pbnext" '+(RD.i<n-1?'':'disabled')+'>下一页 ›</button></div>';
 const nb=$('#pbbody');if(nb&&keep)nb.scrollTop=top;fitImg()}
 async function loadImg(){const b=curBk(),pg=curPg(),i=RD&&RD.i;if(!b)return;if(RD.url){URL.revokeObjectURL(RD.url);RD.url=''}if(!(onf('pbImg')||vw()==='over'))return;try{const bl=await getImg(b.id+':'+pg.id);if(!bl||!RD||RD.i!==i)return;RD.url=URL.createObjectURL(bl);const im=$('#pbimg');if(im){im.src=RD.url;fitImg()}}catch(e){}}
-function openRd(id){const b=BK.find(x=>x.id===id);if(!b||!b.pages.length)return;RD={id,i:Math.min(b.pages.length-1,Math.max(0,+pos()[id]||0)),zh:{},z:0,url:'',pt:0,adj:0};el.hidden=false;document.body.style.overflow='hidden';rdr();loadImg()}
-function closeRd(){if(S.playing)stopPlay();if(RD&&RD.url)URL.revokeObjectURL(RD.url);RD=null;el.hidden=true;el.innerHTML='';document.body.style.overflow='';if(S.tab===4)render()}
-function go(i){const b=curBk();if(!b)return;i=Math.max(0,Math.min(b.pages.length-1,i));if(i===RD.i)return;if(S.playing)stopPlay();RD.pt++;RD.i=i;RD.zh={};RD.z=0;setPos(b.id,i);rdr();loadImg();const sc=$('#pbbody');if(sc)sc.scrollTop=0}
+function openRd(id){const b=BK.find(x=>x.id===id);if(!b||!b.pages.length)return;RD={id,i:Math.min(b.pages.length-1,Math.max(0,+pos()[id]||0)),zh:{},z:0,url:'',pt:0,adj:0,cap:null,capZh:0,wn:{}};el.hidden=false;document.body.style.overflow='hidden';rdr();loadImg()}
+function closeRd(){if(S.playing)stopPlay();if(RD&&RD.url)URL.revokeObjectURL(RD.url);RD=null;el.hidden=true;el.classList.remove('full');el.innerHTML='';document.body.style.overflow='';if(S.tab===4)render()}
+function go(i){const b=curBk();if(!b)return;i=Math.max(0,Math.min(b.pages.length-1,i));if(i===RD.i)return;if(S.playing)stopPlay();RD.pt++;RD.i=i;RD.zh={};RD.z=0;RD.cap=null;setPos(b.id,i);rdr();loadImg();const sc=$('#pbbody');if(sc)sc.scrollTop=0}
 const setPlay=()=>{const b=$('#pbplay');if(b)b.textContent=S.playing?'⏹ 停止':'🔊 朗读本页'};
-const hlPara=(i,sc)=>{el.querySelectorAll('.pbpara.on,.pbdot.on').forEach(x=>x.classList.remove('on'));const a=el.querySelector('.pbpara[data-pi="'+i+'"]'),d=el.querySelector('.pbdot[data-p="'+i+'"]');if(a){a.classList.add('on');if(sc)a.scrollIntoView({block:'nearest',behavior:'smooth'})}if(d)d.classList.add('on')};
-async function sayP(p,tok){await speak(p.de,'de');if(!RD||RD.pt!==tok||cancelPlay)return;if(rdm()==='dezh'){if(!p.zh){try{p.zh=await transText(p.de);putBook(curBk()).catch(()=>{})}catch(x){}}if(p.zh&&RD&&RD.pt===tok&&!cancelPlay)await speak(p.zh,'zh')}}
+const hlPara=(i,sc)=>{el.querySelectorAll('.pbpara.on,.pbdot.on').forEach(x=>x.classList.remove('on'));const a=el.querySelector('.pbpara[data-pi="'+i+'"]'),d=el.querySelector('.pbdot[data-p="'+i+'"]');if(a){a.classList.add('on');if(sc)a.scrollIntoView({block:'nearest',behavior:'smooth'})}if(d)d.classList.add('on');if(vw()==='over'&&!RD.adj){RD.cap=i;RD.capZh=rdm()==='dezh';updCap()}};
+async function sayP(p,tok){await speak(p.de,'de');if(!RD||RD.pt!==tok||cancelPlay)return;if(rdm()==='dezh'){if(!p.zh){try{p.zh=await transText(p.de);putBook(curBk()).catch(()=>{});if(RD&&RD.cap!=null)updCap()}catch(x){}}if(p.zh&&RD&&RD.pt===tok&&!cancelPlay)await speak(p.zh,'zh')}}
 async function sayOne(i){const pg=curPg(),p=pg&&pg.paras&&pg.paras[i];if(!p)return;const tok=++RD.pt;if(S.playing){S.playing=false;setPlay()}stopAudio();cancelPlay=false;hlPara(i);await sayP(p,tok)}
 async function play(){if(!RD)return;if(S.playing){RD.pt++;stopPlay();setPlay();return}const pg=curPg();if(!pg||!pg.paras||!pg.paras.length)return toast('这一页没有文字');const tok=++RD.pt;cancelPlay=false;S.playing=true;setPlay();
 for(let i=0;i<pg.paras.length;i++){if(!RD||RD.pt!==tok||cancelPlay)break;hlPara(i,1);await sayP(pg.paras[i],tok)}if(RD&&RD.pt===tok){S.playing=false;cancelPlay=false;setPlay()}}
@@ -1371,6 +1387,7 @@ el.addEventListener('pointerdown',e=>{const d=e.target.closest('.pbdot'),w=$('#p
 el.addEventListener('pointermove',e=>{if(!drag)return;drag.x=cl((e.clientX-drag.r.left)/drag.r.width,.03,.97);drag.y=cl((e.clientY-drag.r.top)/drag.r.height,.02,.98);drag.d.style.left=(drag.x*100)+'%';drag.d.style.top=(drag.y*100)+'%'});
 const endDrag=async()=>{const g=drag;drag=null;if(!g||g.x===undefined)return;const pg=curPg(),b=curBk();if(!pg||!pg.paras[g.i])return;pg.paras[g.i].ax=g.x;pg.paras[g.i].ay=g.y;try{await putBook(b)}catch(x){toast('保存位置失败')}};
 el.addEventListener('pointerup',endDrag);el.addEventListener('pointercancel',endDrag);
+addEventListener('resize',()=>{if(RD&&!el.hidden)fitImg()});
 document.addEventListener('input',e=>{if(e.target.id==='pbt')S.pbt=e.target.value});
 const DM={gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-5',openai:'deepseek-flash'};
 document.addEventListener('change',e=>{const t=e.target,m={pbp:'provider',pbm:'model',pbk:'apiKey',pbb:'baseUrl'}[t.id];
@@ -1379,9 +1396,12 @@ if(t.id==='pbf'||t.id==='pbc'){const fs=[...t.files];t.value='';stage(fs)}});
 /* --- 动作 --- */
 Object.assign(A,{
 pbsay(e){if(RD&&!RD.adj)sayOne(+e.dataset.p)},
-pbview(e){C.ui.pbView=e.dataset.v;saveC();RD.z=0;RD.adj=0;if(!RD.url)loadImg();rdr(1)},
+pbview(e){closeSheet();C.ui.pbView=e.dataset.v;saveC();RD.z=0;RD.adj=0;RD.cap=null;if(!RD.url)loadImg();rdr(1)},
 pbrd(e){C.ui.pbRd=e.dataset.v;saveC();rdr(1);toast(e.dataset.v==='dezh'?'点读：先德语，再中文':'点读：只读德语')},
-pbadj(){RD.adj=!RD.adj;rdr(1)},
+pbadj(){closeSheet();RD.adj=!RD.adj;RD.cap=null;rdr(1)},
+async pbcz(){const pg=curPg(),p=pg&&pg.paras[RD.cap];if(!p)return;RD.capZh=!RD.capZh;updCap();if(RD.capZh&&!p.zh){const i=RD.cap;try{p.zh=await transText(p.de);await putBook(curBk())}catch(x){toast(x.message==='noai'?'翻译失败':x.message);RD.capZh=0}if(RD&&RD.cap===i)updCap()}},
+pbcx(){RD.cap=null;updCap();el.querySelectorAll('.pbdot.on').forEach(x=>x.classList.remove('on'))},
+pbrdt(){C.ui.pbRd=rdm()==='dezh'?'de':'dezh';saveC();A.pbmenu()},
 pbnew(){S.pbsub='new';S.pbadd=null;S.pbs=[];render()},
 pbback(){S.pbsub='';S.pbs=[];S.pbadd=null;render()},
 pbpick(){$('#pbf').click()},pbcam(){$('#pbc').click()},
@@ -1399,7 +1419,7 @@ pbocr(){const b=BK.find(x=>x.id===S.pbm);closeSheet();if(b)ocrBook(b)},pbocrf(){
 pbadd(){S.pbadd=S.pbm;S.pbsub='new';S.pbs=[];closeSheet();render()},
 async pbren(){const b=BK.find(x=>x.id===S.pbm);if(!b)return;const n=prompt('书名',b.title);if(n&&n.trim()){b.title=n.trim();await putBook(b);closeSheet();render()}},
 async pbdel(){const b=BK.find(x=>x.id===S.pbm);if(!b||!confirm('删除《'+b.title+'》及其全部图片？此操作无法撤销。'))return;try{await delBook(b);BK=BK.filter(x=>x!==b);const o=pos();delete o[b.id];wr(POS,o);closeSheet();render();toast('已删除')}catch(x){toast('删除失败：'+x.message)}},
-pbclose(){closeRd()},pbprev(){go(RD.i-1)},pbnext(){go(RD.i+1)},pbplay(){play()},
+pbclose(){closeRd()},pbprev(){go(RD.i-1)},pbnext(){go(RD.i+1)},pbplay(){closeSheet();play()},
 pbjump(e){closeSheet();go(+e.dataset.i)},
 pbzoom(){RD.z=!RD.z;const w=$('.pbiw');if(w)w.classList.toggle('z',RD.z)},
 pbfs(e){const f=Math.max(14,Math.min(48,(C.ui.pbFs||24)+ +e.dataset.d));C.ui.pbFs=f;saveC();el.style.setProperty('--pbfs',f+'px');const v=$('#pbfv');if(v)v.textContent=f},
@@ -1408,7 +1428,7 @@ say(w,'de');wordSheet(w,p?p.de.slice(0,300):'');if(onf('pbAuto')&&C.ai.apiKey&&n
 async pbzh(e){const b=curBk(),pg=curPg(),i=+e.dataset.p,p=pg.paras[i],cur=RD.zh[i]!==undefined?RD.zh[i]:onf('pbZh'),idx=RD.i;RD.zh[i]=cur?0:1;rdr(1);
 if(!cur&&!p.zh){try{p.zh=await transText(p.de);await putBook(b)}catch(x){toast(x.message==='noai'?'翻译失败':x.message);RD.zh[i]=0}if(RD&&RD.i===idx)rdr(1)}},
 pbmenu(){const b=curBk();if(!b)return;const T=(k,l)=>'<button data-a="pbtg" data-k="'+k+'">'+l+'：'+(onf(k)?'开':'关')+'</button>',bad=b.pages.filter(p=>p.st!=='ok').length;
-sheet('<h2>'+esc(b.title)+'</h2><div class="pbth">'+b.pages.map((p,i)=>'<div class="'+(i===RD.i?'cur':'')+'" data-a="pbjump" data-i="'+i+'"><img src="'+p.th+'" alt=""><b>'+(i+1)+(p.st==='ok'?'':' ·')+'</b></div>').join('')+'</div><div class="row" style="flex-direction:column;align-items:stretch"><button data-a="pbedit">✎ 编辑本页文字</button><button data-a="pbre">↻ 重新识别本页</button>'+(bad?'<button data-a="pbocrcur">识别全部未完成的 '+bad+' 页</button>':'')+T('pbImg','显示原图（图文分开）')+T('pbTxt','图上点读时显示下方文字')+T('pbZh','默认显示中文')+T('pbAuto','点词自动 AI 解析')+'</div>')},
+sheet('<h2>'+esc(b.title)+'</h2><div class="pbth">'+b.pages.map((p,i)=>'<div class="'+(i===RD.i?'cur':'')+'" data-a="pbjump" data-i="'+i+'"><img src="'+p.th+'" alt=""><b>'+(i+1)+(p.st==='ok'?'':' ·')+'</b></div>').join('')+'</div><div class="row" style="flex-direction:column;align-items:stretch">'+(vw()==='over'?'<button data-a="pbplay">🔊 朗读本页（逐句）</button><button data-a="pbadj">✥ 调整按钮位置</button><button data-a="pbview" data-v="under">▤ 切换为图文分开</button><button data-a="pbrdt">点读内容：'+(rdm()==='dezh'?'德语+中文':'只读德语')+'（点此切换）</button>':'<button data-a="pbview" data-v="over">🖼 切换为图上点读（全屏）</button>')+'<button data-a="pbedit">✎ 编辑本页文字</button><button data-a="pbre">↻ 重新识别本页</button>'+(bad?'<button data-a="pbocrcur">识别全部未完成的 '+bad+' 页</button>':'')+T('pbImg','显示原图（图文分开）')+T('pbZh','默认显示中文')+T('pbAuto','点词自动 AI 解析')+'</div>')},
 pbtg(e){const k=e.dataset.k;C.ui[k]=onf(k)?0:1;saveC();if(k==='pbImg'&&onf(k))loadImg();rdr(1);A.pbmenu()},
 pbocrcur(){const b=curBk();closeSheet();if(b)ocrBook(b)},
 pbre(){const b=curBk(),pg=curPg();closeSheet();if(!b||!pg)return;ocrPage(b,pg).catch(x=>toast(x.message==='noai'?noai:x.message))},
