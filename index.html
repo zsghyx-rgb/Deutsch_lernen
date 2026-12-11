@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>德语助手</title><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>德语助手</title><meta name="app-version" content="v42"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f4ee;--card:#fffdf8;--tx:#23282c;--mu:#6b7378;--ln:#e2ddd0;--pr:#1f5f8b;--ok:#2e7d4f;--hl:#fff3c4;--er:#b3392f}
 :root[data-t=dark]{--bg:#14191d;--card:#1c2329;--tx:#e8e6df;--mu:#98a1a7;--ln:#2d363d;--pr:#5aa6d6;--ok:#58b27a;--hl:#4a4217;--er:#e27a70}
@@ -1286,7 +1286,7 @@ const f=d.forms||{},m=[d.pos,d.article&&('Artikel: '+d.article),d.plural&&('Pl. 
 x.innerHTML='<b>'+esc(d.lemma)+'</b> <span class="mu sm">'+m.map(esc).join(' · ')+'</span>'+(d.explain?'<p class="sm" style="margin:4px 0 0">'+esc(d.explain)+'</p>':'')}
 const PB=(()=>{
 const DBN='dl-pic',POS='dl_pbpos',E=(m,o)=>Object.assign(new Error(m),o),el=$('#pb');
-C.pic=Object.assign({provider:'gemini',baseUrl:'',apiKey:'',model:'gemini-2.5-flash'},C.pic);
+C.pic=Object.assign({provider:'openai',baseUrl:'',apiKey:'',model:'deepseek-flash'},C.pic);if(!C.pic.apiKey){C.pic.provider='openai';C.pic.baseUrl='';C.pic.model='deepseek-flash'}
 Object.assign(S,{pbs:[],pbsub:'',pbt:'',pbadd:null,pbrun:{},pbprep:null,pberr:''});
 let BK=[],ready=false,_db=null,RD=null;
 /* --- IndexedDB --- */
@@ -1307,7 +1307,9 @@ S.pbprep={n:0,t:fs.length};if(S.tab===4)render();
 for(const f of fs){try{S.pbs.push(await shrink(f))}catch(e){toast('无法读取 '+f.name+'（HEIC 等格式可能不被支持）')}S.pbprep.n++;if(S.tab===4)render()}
 S.pbprep=null;if(S.tab===4)render()}
 /* --- AI 识别（视觉） --- */
-function vc(){const p=C.pic;if(p.apiKey)return{provider:p.provider,apiKey:p.apiKey,model:p.model||'gemini-2.5-flash',baseUrl:p.baseUrl||({gemini:'',claude:'https://api.anthropic.com/v1',openai:'https://api.openai.com/v1'})[p.provider]};return C.ai}
+const DSU='https://api.deepseek.com/v1',isDS=a=>/deepseek/i.test(a&&a.baseUrl||'');
+function vc(){const p=C.pic;if(p.apiKey)return{provider:p.provider,apiKey:p.apiKey,model:p.model||'deepseek-flash',baseUrl:p.baseUrl||({gemini:'',claude:'https://api.anthropic.com/v1',openai:DSU})[p.provider]};
+if(C.ai.apiKey&&isDS(C.ai))return Object.assign({},C.ai,{model:/^deepseek/i.test(p.model)?p.model:'deepseek-flash'});return C.ai}
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(E('读取图片失败'));r.readAsDataURL(b)});
 const PROMPT='这是一本德语儿童绘本某一页的照片。请按阅读顺序提取页面上印刷的全部德语文字，每个自然段或每句对白作为一项；不要漏字，不要编造图片里没有的文字；忽略页码、出版信息和条形码。行尾因换行而断开的单词要合并成完整单词（例如 Spiel- 与下一行的 platz 合并为 Spielplatz）。保留 ä ö ü ß 和原有标点。同时为每一项给出自然流畅、适合小学生阅读的简体中文翻译。若页面没有德语文字，返回空数组。只输出 JSON：{"paras":[{"de":"德语原文","zh":"中文翻译"}]}';
 async function aiVision(blob,prompt){const a=vc();if(!a.apiKey)throw E('noai',{fatal:1});if(!navigator.onLine)throw E('当前离线，无法识别图片',{fatal:1});
@@ -1331,8 +1333,8 @@ async function ocrBook(bk,force){if(S.pbrun[bk.id])return;const q=bk.pages.filte
 const w=async()=>{while(q.length&&!fatal){const p=q.shift();try{await ocrPage(bk,p)}catch(e){if(e.fatal)fatal=e}R.done++;ui()}};await Promise.all([w(),w()]);delete S.pbrun[bk.id];ui();
 const bad=bk.pages.filter(p=>p.st!=='ok').length;toast(fatal?(fatal.message==='noai'?noai:fatal.message):bad?'识别完成，'+bad+' 页未成功，可重试':'全部识别完成')}
 /* --- 书架 / 添加 --- */
-const aiCard=(u,warn)=>'<details class="card"'+(u.apiKey&&!warn?'':' open')+'><summary><b>识别用 AI</b> <span class="mu sm">'+(u.apiKey?esc(u.provider+' · '+u.model):'未配置')+'</span></summary>'+(warn?'<p class="sm" style="color:var(--er)">当前主 AI 是 DeepSeek，它不能识别图片。请在下面填一个支持图片的模型（推荐 Google Gemini 2.5 Flash，AI Studio 有免费额度）。</p>':'')+'<p class="mu sm">这里留空（Key 为空）则使用「设置」里的主 AI。识别时图片会发送给该 AI 服务。</p><label for="pbp">提供商</label><select id="pbp">'+[['gemini','Google Gemini'],['claude','Claude'],['openai','OpenAI 兼容（可识图的模型）']].map(x=>'<option value="'+x[0]+'"'+(C.pic.provider===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><label for="pbm">模型</label><input id="pbm" value="'+esc(C.pic.model)+'" autocapitalize="off"><label for="pbk">API Key</label><input id="pbk" type="password" autocomplete="off" value="'+esc(C.pic.apiKey)+'"><label for="pbb">Base URL（留空用官方地址）</label><input id="pbb" value="'+esc(C.pic.baseUrl)+'" autocapitalize="off"></details>';
-function newV(){const ad=S.pbadd&&BK.find(b=>b.id===S.pbadd),u=vc(),ds=!C.pic.apiKey&&u.provider==='openai'&&/deepseek/i.test(u.baseUrl||'');
+const aiCard=(u,warn)=>'<details class="card"'+(u.apiKey&&!warn?'':' open')+'><summary><b>识别用 AI</b> <span class="mu sm">'+(u.apiKey?esc(u.provider+' · '+u.model):'未配置')+'</span></summary>'+(warn?'<p class="sm" style="color:var(--er)">当前主 AI 是 DeepSeek，它不能识别图片。请在下面填一个支持图片的模型（推荐 Google Gemini 2.5 Flash，AI Studio 有免费额度）。</p>':'')+'<p class="mu sm">默认使用 DeepSeek（deepseek-flash，支持图片）。Key 留空时，若「设置」里的主 AI 是 DeepSeek，会直接用同一个 Key。识别时图片会发送给该 AI 服务。</p><label for="pbp">提供商</label><select id="pbp">'+[['gemini','Google Gemini'],['claude','Claude'],['openai','OpenAI 兼容（默认 DeepSeek）']].map(x=>'<option value="'+x[0]+'"'+(C.pic.provider===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><label for="pbm">模型</label><input id="pbm" value="'+esc(C.pic.model)+'" autocapitalize="off"><label for="pbk">API Key</label><input id="pbk" type="password" autocomplete="off" value="'+esc(C.pic.apiKey)+'"><label for="pbb">Base URL（留空用官方地址）</label><input id="pbb" placeholder="OpenAI 兼容留空 = https://api.deepseek.com/v1" value="'+esc(C.pic.baseUrl)+'" autocapitalize="off"></details>';
+function newV(){const ad=S.pbadd&&BK.find(b=>b.id===S.pbadd),u=vc(),ds=false;
 let h='<h1><button data-a="pbback">‹ 返回</button>'+(ad?'追加页面':'添加绘本')+'</h1>';
 h+=ad?'<p class="mu">追加到《'+esc(ad.title)+'》，新页面排在最后。</p>':'<label for="pbt">书名</label><input id="pbt" placeholder="例如：Die kleine Raupe Nimmersatt" value="'+esc(S.pbt)+'">';
 h+='<div class="row"><button class="p g" data-a="pbpick">🖼 从相册选择（可多选）</button><button class="g" data-a="pbcam">📷 拍照</button></div><input id="pbf" type="file" accept="image/*" multiple hidden><input id="pbc" type="file" accept="image/*" capture="environment" hidden>';
@@ -1367,7 +1369,7 @@ el.addEventListener('touchstart',e=>{e.stopPropagation();if(e.touches.length!==1
 el.addEventListener('touchend',e=>{if(!tt||!RD)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty,ok=Date.now()-tt<700&&Math.abs(dx)>=70&&Math.abs(dy)<=Math.abs(dx)*.5;tt=0;if(!ok||e.target.closest('.pbiw.z'))return;go(RD.i+(dx<0?1:-1))},{passive:true});
 document.addEventListener('keydown',e=>{if(!RD||el.hidden||typing()||$('#sh').style.display==='block')return;if(e.key==='ArrowRight')go(RD.i+1);else if(e.key==='ArrowLeft')go(RD.i-1)});
 document.addEventListener('input',e=>{if(e.target.id==='pbt')S.pbt=e.target.value});
-const DM={gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-5',openai:'gpt-4o-mini'};
+const DM={gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-5',openai:'deepseek-flash'};
 document.addEventListener('change',e=>{const t=e.target,m={pbp:'provider',pbm:'model',pbk:'apiKey',pbb:'baseUrl'}[t.id];
 if(m){if(t.id==='pbp'&&(!C.pic.model||Object.values(DM).includes(C.pic.model))){C.pic.model=DM[t.value];const mi=$('#pbm');if(mi)mi.value=C.pic.model}C.pic[m]=t.value.trim();saveC();return}
 if(t.id==='pbf'||t.id==='pbc'){const fs=[...t.files];t.value='';stage(fs)}});
