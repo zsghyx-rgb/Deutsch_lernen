@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>德语助手</title><meta name="app-version" content="v42"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>德语助手</title><meta name="app-version" content="v43"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f4ee;--card:#fffdf8;--tx:#23282c;--mu:#6b7378;--ln:#e2ddd0;--pr:#1f5f8b;--ok:#2e7d4f;--hl:#fff3c4;--er:#b3392f}
 :root[data-t=dark]{--bg:#14191d;--card:#1c2329;--tx:#e8e6df;--mu:#98a1a7;--ln:#2d363d;--pr:#5aa6d6;--ok:#58b27a;--hl:#4a4217;--er:#e27a70}
@@ -129,7 +129,14 @@ details.card summary{cursor:pointer;font-family:system-ui,sans-serif}details.car
 .pbzh{font-size:calc(var(--pbfs)*.68);line-height:1.5;color:var(--mu);margin:2px 0 0}
 #pb .pbbot{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
 #pb .pbbot button{flex:1;min-height:46px}
-@media(min-width:900px) and (orientation:landscape){#pb .pbbody{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.pbiw{position:sticky;top:0;max-height:calc(100vh - 170px);margin:0}.pbiw img{max-height:calc(100vh - 170px)}.pbiw.z{max-height:calc(100vh - 170px)}}
+@media(min-width:900px) and (orientation:landscape){#pb .pbbody{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.pbiw,.pbov{position:sticky;top:0;max-height:calc(100vh - 170px);margin:0}.pbiw img{max-height:calc(100vh - 170px)}.pbiw.z{max-height:calc(100vh - 170px)}.pbov{margin:0}}
+.pbmode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--ln)}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:9px;overflow:hidden}.seg button,button.seg1{min-height:30px;padding:0 10px;border:0;border-radius:0;font-size:13px;background:var(--card)}
+button.seg1{border:1px solid var(--ln);border-radius:9px}.seg button.on,button.seg1.on{background:var(--pr);color:#fff}
+.pbov{position:relative;border-radius:10px;overflow:hidden;margin:0 auto 10px;background:var(--ln)}.pbov img{display:block;width:100%;height:auto;min-height:60px}
+.pbdot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--pr);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px #0006;opacity:.93}
+.pbov:not(.ld) .pbdot{visibility:hidden}.pbdot.on{background:var(--ok);transform:translate(-50%,-50%) scale(1.15)}
+.pbov.adj .pbdot{touch-action:none;cursor:grab;font-size:14px;font-weight:700}.pbpara.on{background:var(--hl);border-radius:8px}
 </style></head><body>
 <div id="app"></div><nav><div id="nv"></div></nav><div id="ov"></div><div id="sh"></div><div id="ts"></div><button id="clr" data-a="qclear" aria-label="清除输入" hidden>✕</button><div id="kid" hidden></div><div id="pb" hidden></div>
 <script>
@@ -1280,7 +1287,7 @@ const snapSync=()=>Object.assign(snapBase(),{dic:KS.dic.filter(d=>d&&d.t>Date.no
 return{open,close,boot,merge,opts,goalOpts,launch,limHtml,bnHtml,lim:()=>LIM(),_score:score,_pick:pick,penHtml:()=>'<label for="kpen">笔迹粗细</label><select id="kpen"><option value="thin"'+(KS.pen!=='mid'?' selected':'')+'>细（推荐）</option><option value="mid"'+(KS.pen==='mid'?' selected':'')+'>中</option></select>',handHtml:()=>'<label for="khand">写字时按钮放在（避开握笔的手）</label><select id="khand"><option value="r"'+(KS.hand!=='l'?' selected':'')+'>右手写字：按钮在上方，“写好了”靠右</option><option value="l"'+(KS.hand==='l'?' selected':'')+'>左手写字：按钮在上方，“写好了”靠左</option></select>',modeHtml,qtypesHtml,setMode,setQt,setPw,hasPw:()=>!!KS.pw,snap:()=>Object.assign(snapBase(),{dic:KS.dic}),snapSync,pendN:()=>dicPending().length,auto:()=>!!KS.auto,setAuto:v=>{KS.auto=!!v;save()},report:openReport,schoolHtml,saveSchool,endSchool,schoolActive:()=>!!schoolWk()}})();
 A.kid=()=>KID.open();A.klaunch=()=>{const n=document.getElementById('kbn');KID.launch(S.bid,n?+n.value:undefined)};A.kidauto=t=>{if(t.checked&&!KID.hasPw()){KID.setPw().then(ok=>{if(ok)KID.setAuto(true);else t.checked=false})}else KID.setAuto(t.checked)};A.kidpw=()=>KID.setPw().then(()=>render());A.kidrep=()=>KID.report();A.kidmode=t=>{KID.setMode(t.dataset.m,t.checked);render()};A.kidqt=t=>{KID.setQt(t.dataset.t,t.checked);render()};A.kswsave=()=>KID.saveSchool();A.kswend=()=>KID.endSchool();
 /* ===== 绘本模式：图片和识别文字都存在 IndexedDB（dl-pic），不进入 D，不参与同步 ===== */
-const DF={pbImg:1,pbZh:0,pbAuto:1},onf=k=>C.ui[k]===undefined?!!DF[k]:!!C.ui[k];
+const DF={pbImg:1,pbZh:0,pbAuto:1,pbTxt:1},onf=k=>C.ui[k]===undefined?!!DF[k]:!!C.ui[k];
 function sxShow(d){let x=$('#sx');if(!x){const b=$('#sl');if(!b)return;x=document.createElement('div');x.id='sx';x.className='card';b.parentNode.insertBefore(x,b.nextSibling)}
 const f=d.forms||{},m=[d.pos,d.article&&('Artikel: '+d.article),d.plural&&('Pl. '+d.plural),d.genitiv&&('Gen. '+d.genitiv),f.perfekt&&('Perfekt: '+f.perfekt),f.praeteritum&&f.praeteritum.er&&('Prät.: er '+f.praeteritum.er)].filter(Boolean);
 x.innerHTML='<b>'+esc(d.lemma)+'</b> <span class="mu sm">'+m.map(esc).join(' · ')+'</span>'+(d.explain?'<p class="sm" style="margin:4px 0 0">'+esc(d.explain)+'</p>':'')}
@@ -1311,18 +1318,19 @@ const DSU='https://api.deepseek.com/v1',isDS=a=>/deepseek/i.test(a&&a.baseUrl||'
 function vc(){const p=C.pic;if(p.apiKey)return{provider:p.provider,apiKey:p.apiKey,model:p.model||'deepseek-flash',baseUrl:p.baseUrl||({gemini:'',claude:'https://api.anthropic.com/v1',openai:DSU})[p.provider]};
 if(C.ai.apiKey&&isDS(C.ai))return Object.assign({},C.ai,{model:/^deepseek/i.test(p.model)?p.model:'deepseek-flash'});return C.ai}
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(E('读取图片失败'));r.readAsDataURL(b)});
-const PROMPT='这是一本德语儿童绘本某一页的照片。请按阅读顺序提取页面上印刷的全部德语文字，每个自然段或每句对白作为一项；不要漏字，不要编造图片里没有的文字；忽略页码、出版信息和条形码。行尾因换行而断开的单词要合并成完整单词（例如 Spiel- 与下一行的 platz 合并为 Spielplatz）。保留 ä ö ü ß 和原有标点。同时为每一项给出自然流畅、适合小学生阅读的简体中文翻译。若页面没有德语文字，返回空数组。只输出 JSON：{"paras":[{"de":"德语原文","zh":"中文翻译"}]}';
+const PROMPT='这是一本德语儿童绘本某一页的照片。请按阅读顺序提取页面上印刷的全部德语文字，并切成适合跟读的短句：每一项只放一个短句或一个意群（尽量不超过 8–10 个词）；长句要在逗号、连词、从句处拆成几项，拆分后的各项依次拼起来必须等于原文，不要改写、不要漏字、不要编造图片里没有的文字；对白与旁白分开。忽略页码、出版信息和条形码。行尾因换行而断开的单词要合并成完整单词（例如 Spiel- 与下一行的 platz 合并为 Spielplatz）。保留 ä ö ü ß 和原有标点。每一项给出自然流畅、适合小学生阅读的简体中文翻译，以及这一项文字在图片中所占区域的 box：[左, 上, 右, 下]，用整张图片宽高的千分比表示（0–1000，左上角为原点）。若页面没有德语文字，返回空数组。只输出 JSON：{"paras":[{"de":"德语短句","zh":"中文翻译","box":[0,0,0,0]}]}';
 async function aiVision(blob,prompt){const a=vc();if(!a.apiKey)throw E('noai',{fatal:1});if(!navigator.onLine)throw E('当前离线，无法识别图片',{fatal:1});
 const b64=await toB64(blob),sys='只输出 JSON，不要 Markdown，不要解释。',u=String(a.baseUrl||'').replace(/\/$/,''),H={'content-type':'application/json'};let r;
 try{if(a.provider==='gemini'){const gu=/googleapis\.com/.test(u)?u:'https://generativelanguage.googleapis.com/v1beta';H['x-goog-api-key']=a.apiKey;
 r=await fetch(gu+'/models/'+encodeURIComponent(a.model)+':generateContent',{method:'POST',headers:H,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:prompt}]}],generationConfig:Object.assign({responseMimeType:'application/json'},/2\.5-flash/.test(a.model)?{thinkingConfig:{thinkingBudget:0}}:{})})})}
 else if(a.provider==='claude'){Object.assign(H,{'x-api-key':a.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
-r=await fetch(u+'/messages',{method:'POST',headers:H,body:JSON.stringify({model:a.model,max_tokens:3000,system:sys,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]})})}
+r=await fetch(u+'/messages',{method:'POST',headers:H,body:JSON.stringify({model:a.model,max_tokens:4000,system:sys,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]})})}
 else{H.authorization='Bearer '+a.apiKey;r=await fetch(u+'/chat/completions',{method:'POST',headers:H,body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:[{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}},{type:'text',text:prompt}]}]})})}}
 catch(e){throw E('无法连接（网络问题，或该服务不允许浏览器直接调用）',{retry:1})}
 if(!r.ok){const c=r.status;throw E('AI 服务返回错误 '+c+(c===429?'（请求太频繁或额度用完）':c===400?'（该模型可能不支持图片，请检查模型名）':c===401||c===403?'（请检查 Key）':c===404?'（模型名不存在）':''),{fatal:[400,401,403,404].includes(c),retry:c===429||c>=500})}
 const j=await r.json();return parseJ(a.provider==='gemini'?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join(''):a.provider==='claude'?(j.content||[]).map(p=>p.text||'').join(''):j.choices[0].message.content)}
-const normP=o=>(Array.isArray(o)?o:(o&&Array.isArray(o.paras)?o.paras:[])).map(p=>typeof p==='string'?{de:p.trim(),zh:''}:{de:str(p&&p.de).trim(),zh:str(p&&p.zh).trim()}).filter(p=>p.de);
+const bx=b=>{if(!Array.isArray(b)||b.length<2)return{};const n=b.map(Number);if(!n.slice(0,2).every(isFinite))return{};const k=Math.max(...n.filter(isFinite))<=1.5?1:1000,c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));return{ax:c(n[0]/k,.05,.95),ay:c(n[1]/k,.04,.96)}};
+const normP=o=>(Array.isArray(o)?o:(o&&Array.isArray(o.paras)?o.paras:[])).map(p=>typeof p==='string'?{de:p.trim(),zh:''}:Object.assign({de:str(p&&p.de).trim(),zh:str(p&&p.zh).trim()},bx(p&&p.box))).filter(p=>p.de);
 const curBk=()=>RD&&BK.find(b=>b.id===RD.id),curPg=()=>{const b=curBk();return b&&b.pages[RD.i]};
 const ui=pg=>{if(S.tab===4&&!S.pbsub&&!typing())render();if(RD&&!el.hidden&&(!pg||curPg()===pg))rdr(1)};
 async function ocrPage(bk,pg){const old={st:pg.st,paras:pg.paras,err:pg.err};pg.st='run';pg.err='';ui(pg);let last;
@@ -1347,27 +1355,43 @@ BK.forEach(b=>{const ok=b.pages.filter(p=>p.st==='ok').length,R=S.pbrun[b.id];h+
 /* --- 阅读器 --- */
 const WRE=/\p{L}+(?:['’\-]\p{L}+)*/gu;
 function wordsH(t,pi){let o='',l=0,m;WRE.lastIndex=0;while((m=WRE.exec(t))){o+=esc(t.slice(l,m.index))+'<span class="pw" data-a="pbw" data-p="'+pi+'" data-w="'+esc(m[0])+'">'+esc(m[0])+'</span>';l=m.index+m[0].length}return o+esc(t.slice(l))}
-function rdr(keep){const b=curBk();if(!b)return closeRd();const pg=b.pages[RD.i],n=b.pages.length,fs=C.ui.pbFs||24,sc=$('#pbbody'),top=sc?sc.scrollTop:0;el.style.setProperty('--pbfs',fs+'px');
-let body='';if(onf('pbImg'))body+='<div class="pbiw'+(RD.z?' z':'')+'" data-a="pbzoom"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+(RD.url?' src="'+RD.url+'"':'')+'></div>';
+const SPKI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const rdm=()=>C.ui.pbRd==='dezh'?'dezh':'de',vw=()=>C.ui.pbView==='over'?'over':'under';
+function dotH(p,i,n){const x=p.ax!=null?p.ax:.07,y=p.ay!=null?p.ay:(i+.5)/n*.9+.05;return '<button class="pbdot" data-a="pbsay" data-p="'+i+'" style="left:'+(x*100).toFixed(2)+'%;top:'+(y*100).toFixed(2)+'%" aria-label="朗读第 '+(i+1)+' 句">'+(RD.adj?'<span>'+(i+1)+'</span>':SPKI.replace('width="22" height="22"','width="18" height="18"'))+'</button>'}
+const sg=(a,cur,arr)=>'<div class="seg">'+arr.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+function fitImg(){const im=$('#pbimg'),w=$('#pbov');if(!im)return;const f=()=>{if(w){w.classList.add('ld');if(im.naturalWidth)w.style.maxWidth=Math.round(innerHeight*.8*im.naturalWidth/im.naturalHeight)+'px'}};if(im.complete&&im.naturalWidth)f();else im.onload=f}
+function rdr(keep){const b=curBk();if(!b)return closeRd();const pg=b.pages[RD.i],n=b.pages.length,fs=C.ui.pbFs||24,sc=$('#pbbody'),top=sc?sc.scrollTop:0,ov=vw()==='over',has=pg.st==='ok'&&pg.paras&&pg.paras.length;el.style.setProperty('--pbfs',fs+'px');
+const src=RD.url?' src="'+RD.url+'"':'';let body='';
+if(ov)body+='<div class="pbov'+(RD.adj?' adj':'')+'" id="pbov"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+src+'>'+(has?pg.paras.map((p,i)=>dotH(p,i,pg.paras.length)).join(''):'')+'</div>';
+else if(onf('pbImg'))body+='<div class="pbiw'+(RD.z?' z':'')+'" data-a="pbzoom"><img id="pbimg" alt="第 '+(RD.i+1)+' 页"'+src+'></div>';
 let t='<div class="pbtxt" lang="de">';
-if(pg.st==='ok'&&pg.paras&&pg.paras.length)pg.paras.forEach((p,i)=>{const sz=RD.zh[i]!==undefined?RD.zh[i]:onf('pbZh');t+='<div class="pbpara"><div class="pbrow"><div class="pbs">'+wordsH(p.de,i)+'</div><div class="pbbt">'+spk(p.de,'de')+'<button class="i pbz'+(sz?' on':'')+'" data-a="pbzh" data-p="'+i+'" aria-label="翻译">译</button></div></div>'+(sz?'<div class="pbzh" lang="zh">'+(p.zh?esc(p.zh):'翻译中…')+'</div>':'')+'</div>'});
+if(has){if(ov&&RD.adj)t+='<p class="mu sm">拖动图上的按钮，放到对应句子旁边；完成后再点一次“调整位置”。</p>';else if(ov&&pg.paras.some(p=>p.ax==null))t+='<p class="mu sm">这一页没有位置信息，按钮是顺序排列的。可点“调整位置”拖动，或在 ☰ 里重新识别本页。</p>';
+if(!ov||onf('pbTxt'))pg.paras.forEach((p,i)=>{const sz=RD.zh[i]!==undefined?RD.zh[i]:onf('pbZh');t+='<div class="pbpara" data-pi="'+i+'"><div class="pbrow"><div class="pbs">'+wordsH(p.de,i)+'</div><div class="pbbt"><button class="i" data-a="pbsay" data-p="'+i+'" aria-label="朗读">'+SPKI+'</button><button class="i pbz'+(sz?' on':'')+'" data-a="pbzh" data-p="'+i+'" aria-label="翻译">译</button></div></div>'+(sz?'<div class="pbzh" lang="zh">'+(p.zh?esc(p.zh):'翻译中…')+'</div>':'')+'</div>'})}
 else if(pg.st==='run')t+='<p class="mu">识别中…</p>';
 else if(pg.st==='ok')t+='<p class="mu">这一页没有识别到文字。</p><button data-a="pbedit">手动输入</button>';
 else t+='<p class="mu">'+(pg.err?esc(pg.err):'这一页还没有识别文字')+'</p><div class="row"><button class="p" data-a="pbre">识别本页</button><button data-a="pbedit">手动输入</button></div>';
-el.innerHTML='<div class="pbtop"><button data-a="pbclose">‹ 书架</button><div class="g pbtt">'+esc(b.title)+' <span class="mu">'+(RD.i+1)+'/'+n+'</span></div><button class="i" data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv">'+fs+'</span><button class="i" data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button class="i" data-a="pbmenu" aria-label="更多">☰</button></div><div class="bar"><i style="width:'+((RD.i+1)/n*100)+'%"></i></div><div class="pbbody" id="pbbody">'+body+t+'</div></div><div class="pbbot"><button data-a="pbprev" '+(RD.i?'':'disabled')+'>‹ 上一页</button><button class="p" id="pbplay" data-a="pbplay">'+(S.playing?'⏹ 停止':'🔊 朗读本页')+'</button><button data-a="pbnext" '+(RD.i<n-1?'':'disabled')+'>下一页 ›</button></div>';
-const nb=$('#pbbody');if(nb&&keep)nb.scrollTop=top}
-async function loadImg(){const b=curBk(),pg=curPg(),i=RD&&RD.i;if(!b)return;if(RD.url){URL.revokeObjectURL(RD.url);RD.url=''}if(!onf('pbImg'))return;try{const bl=await getImg(b.id+':'+pg.id);if(!bl||!RD||RD.i!==i)return;RD.url=URL.createObjectURL(bl);const im=$('#pbimg');if(im)im.src=RD.url}catch(e){}}
-function openRd(id){const b=BK.find(x=>x.id===id);if(!b||!b.pages.length)return;RD={id,i:Math.min(b.pages.length-1,Math.max(0,+pos()[id]||0)),zh:{},z:0,url:'',pt:0};el.hidden=false;document.body.style.overflow='hidden';rdr();loadImg()}
+el.innerHTML='<div class="pbtop"><button data-a="pbclose">‹ 书架</button><div class="g pbtt">'+esc(b.title)+' <span class="mu">'+(RD.i+1)+'/'+n+'</span></div><button class="i" data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv">'+fs+'</span><button class="i" data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button class="i" data-a="pbmenu" aria-label="更多">☰</button></div><div class="bar"><i style="width:'+((RD.i+1)/n*100)+'%"></i></div><div class="pbmode">'+sg('pbview',vw(),[['under','图文分开'],['over','图上点读']])+sg('pbrd',rdm(),[['de','读德语'],['dezh','德语+中文']])+(ov&&has?'<button class="seg1'+(RD.adj?' on':'')+'" data-a="pbadj">调整位置</button>':'')+'</div><div class="pbbody" id="pbbody">'+body+t+'</div></div><div class="pbbot"><button data-a="pbprev" '+(RD.i?'':'disabled')+'>‹ 上一页</button><button class="p" id="pbplay" data-a="pbplay">'+(S.playing?'⏹ 停止':'🔊 朗读本页')+'</button><button data-a="pbnext" '+(RD.i<n-1?'':'disabled')+'>下一页 ›</button></div>';
+const nb=$('#pbbody');if(nb&&keep)nb.scrollTop=top;fitImg()}
+async function loadImg(){const b=curBk(),pg=curPg(),i=RD&&RD.i;if(!b)return;if(RD.url){URL.revokeObjectURL(RD.url);RD.url=''}if(!(onf('pbImg')||vw()==='over'))return;try{const bl=await getImg(b.id+':'+pg.id);if(!bl||!RD||RD.i!==i)return;RD.url=URL.createObjectURL(bl);const im=$('#pbimg');if(im){im.src=RD.url;fitImg()}}catch(e){}}
+function openRd(id){const b=BK.find(x=>x.id===id);if(!b||!b.pages.length)return;RD={id,i:Math.min(b.pages.length-1,Math.max(0,+pos()[id]||0)),zh:{},z:0,url:'',pt:0,adj:0};el.hidden=false;document.body.style.overflow='hidden';rdr();loadImg()}
 function closeRd(){if(S.playing)stopPlay();if(RD&&RD.url)URL.revokeObjectURL(RD.url);RD=null;el.hidden=true;el.innerHTML='';document.body.style.overflow='';if(S.tab===4)render()}
 function go(i){const b=curBk();if(!b)return;i=Math.max(0,Math.min(b.pages.length-1,i));if(i===RD.i)return;if(S.playing)stopPlay();RD.pt++;RD.i=i;RD.zh={};RD.z=0;setPos(b.id,i);rdr();loadImg();const sc=$('#pbbody');if(sc)sc.scrollTop=0}
 const setPlay=()=>{const b=$('#pbplay');if(b)b.textContent=S.playing?'⏹ 停止':'🔊 朗读本页'};
+const hlPara=(i,sc)=>{el.querySelectorAll('.pbpara.on,.pbdot.on').forEach(x=>x.classList.remove('on'));const a=el.querySelector('.pbpara[data-pi="'+i+'"]'),d=el.querySelector('.pbdot[data-p="'+i+'"]');if(a){a.classList.add('on');if(sc)a.scrollIntoView({block:'nearest',behavior:'smooth'})}if(d)d.classList.add('on')};
+async function sayP(p,tok){await speak(p.de,'de');if(!RD||RD.pt!==tok||cancelPlay)return;if(rdm()==='dezh'){if(!p.zh){try{p.zh=await transText(p.de);putBook(curBk()).catch(()=>{})}catch(x){}}if(p.zh&&RD&&RD.pt===tok&&!cancelPlay)await speak(p.zh,'zh')}}
+async function sayOne(i){const pg=curPg(),p=pg&&pg.paras&&pg.paras[i];if(!p)return;const tok=++RD.pt;if(S.playing){S.playing=false;setPlay()}stopAudio();cancelPlay=false;hlPara(i);await sayP(p,tok)}
 async function play(){if(!RD)return;if(S.playing){RD.pt++;stopPlay();setPlay();return}const pg=curPg();if(!pg||!pg.paras||!pg.paras.length)return toast('这一页没有文字');const tok=++RD.pt;cancelPlay=false;S.playing=true;setPlay();
-for(const p of pg.paras){if(!RD||RD.pt!==tok||cancelPlay)break;await speak(p.de,'de')}if(RD&&RD.pt===tok){S.playing=false;cancelPlay=false;setPlay()}}
+for(let i=0;i<pg.paras.length;i++){if(!RD||RD.pt!==tok||cancelPlay)break;hlPara(i,1);await sayP(pg.paras[i],tok)}if(RD&&RD.pt===tok){S.playing=false;cancelPlay=false;setPlay()}}
 /* --- 手势 / 键盘 --- */
 let tx=0,ty=0,tt=0;
 el.addEventListener('touchstart',e=>{e.stopPropagation();if(e.touches.length!==1){tt=0;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true});
-el.addEventListener('touchend',e=>{if(!tt||!RD)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty,ok=Date.now()-tt<700&&Math.abs(dx)>=70&&Math.abs(dy)<=Math.abs(dx)*.5;tt=0;if(!ok||e.target.closest('.pbiw.z'))return;go(RD.i+(dx<0?1:-1))},{passive:true});
+el.addEventListener('touchend',e=>{if(!tt||!RD)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty,ok=Date.now()-tt<700&&Math.abs(dx)>=70&&Math.abs(dy)<=Math.abs(dx)*.5;tt=0;if(!ok||RD.adj||e.target.closest('.pbiw.z,.pbdot'))return;go(RD.i+(dx<0?1:-1))},{passive:true});
 document.addEventListener('keydown',e=>{if(!RD||el.hidden||typing()||$('#sh').style.display==='block')return;if(e.key==='ArrowRight')go(RD.i+1);else if(e.key==='ArrowLeft')go(RD.i-1)});
+let drag=null;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+el.addEventListener('pointerdown',e=>{const d=e.target.closest('.pbdot'),w=$('#pbov');if(!d||!w||!RD||!RD.adj)return;drag={d,r:w.getBoundingClientRect(),i:+d.dataset.p};try{d.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+el.addEventListener('pointermove',e=>{if(!drag)return;drag.x=cl((e.clientX-drag.r.left)/drag.r.width,.03,.97);drag.y=cl((e.clientY-drag.r.top)/drag.r.height,.02,.98);drag.d.style.left=(drag.x*100)+'%';drag.d.style.top=(drag.y*100)+'%'});
+const endDrag=async()=>{const g=drag;drag=null;if(!g||g.x===undefined)return;const pg=curPg(),b=curBk();if(!pg||!pg.paras[g.i])return;pg.paras[g.i].ax=g.x;pg.paras[g.i].ay=g.y;try{await putBook(b)}catch(x){toast('保存位置失败')}};
+el.addEventListener('pointerup',endDrag);el.addEventListener('pointercancel',endDrag);
 document.addEventListener('input',e=>{if(e.target.id==='pbt')S.pbt=e.target.value});
 const DM={gemini:'gemini-2.5-flash',claude:'claude-sonnet-4-5',openai:'deepseek-flash'};
 document.addEventListener('change',e=>{const t=e.target,m={pbp:'provider',pbm:'model',pbk:'apiKey',pbb:'baseUrl'}[t.id];
@@ -1375,6 +1399,10 @@ if(m){if(t.id==='pbp'&&(!C.pic.model||Object.values(DM).includes(C.pic.model))){
 if(t.id==='pbf'||t.id==='pbc'){const fs=[...t.files];t.value='';stage(fs)}});
 /* --- 动作 --- */
 Object.assign(A,{
+pbsay(e){if(RD&&!RD.adj)sayOne(+e.dataset.p)},
+pbview(e){C.ui.pbView=e.dataset.v;saveC();RD.z=0;RD.adj=0;if(!RD.url)loadImg();rdr(1)},
+pbrd(e){C.ui.pbRd=e.dataset.v;saveC();rdr(1);toast(e.dataset.v==='dezh'?'点读：先德语，再中文':'点读：只读德语')},
+pbadj(){RD.adj=!RD.adj;rdr(1)},
 pbnew(){S.pbsub='new';S.pbadd=null;S.pbs=[];render()},
 pbback(){S.pbsub='';S.pbs=[];S.pbadd=null;render()},
 pbpick(){$('#pbf').click()},pbcam(){$('#pbc').click()},
@@ -1401,12 +1429,12 @@ say(w,'de');wordSheet(w,p?p.de.slice(0,300):'');if(onf('pbAuto')&&C.ai.apiKey&&n
 async pbzh(e){const b=curBk(),pg=curPg(),i=+e.dataset.p,p=pg.paras[i],cur=RD.zh[i]!==undefined?RD.zh[i]:onf('pbZh'),idx=RD.i;RD.zh[i]=cur?0:1;rdr(1);
 if(!cur&&!p.zh){try{p.zh=await transText(p.de);await putBook(b)}catch(x){toast(x.message==='noai'?'翻译失败':x.message);RD.zh[i]=0}if(RD&&RD.i===idx)rdr(1)}},
 pbmenu(){const b=curBk();if(!b)return;const T=(k,l)=>'<button data-a="pbtg" data-k="'+k+'">'+l+'：'+(onf(k)?'开':'关')+'</button>',bad=b.pages.filter(p=>p.st!=='ok').length;
-sheet('<h2>'+esc(b.title)+'</h2><div class="pbth">'+b.pages.map((p,i)=>'<div class="'+(i===RD.i?'cur':'')+'" data-a="pbjump" data-i="'+i+'"><img src="'+p.th+'" alt=""><b>'+(i+1)+(p.st==='ok'?'':' ·')+'</b></div>').join('')+'</div><div class="row" style="flex-direction:column;align-items:stretch"><button data-a="pbedit">✎ 编辑本页文字</button><button data-a="pbre">↻ 重新识别本页</button>'+(bad?'<button data-a="pbocrcur">识别全部未完成的 '+bad+' 页</button>':'')+T('pbImg','显示原图')+T('pbZh','默认显示中文')+T('pbAuto','点词自动 AI 解析')+'</div>')},
+sheet('<h2>'+esc(b.title)+'</h2><div class="pbth">'+b.pages.map((p,i)=>'<div class="'+(i===RD.i?'cur':'')+'" data-a="pbjump" data-i="'+i+'"><img src="'+p.th+'" alt=""><b>'+(i+1)+(p.st==='ok'?'':' ·')+'</b></div>').join('')+'</div><div class="row" style="flex-direction:column;align-items:stretch"><button data-a="pbedit">✎ 编辑本页文字</button><button data-a="pbre">↻ 重新识别本页</button>'+(bad?'<button data-a="pbocrcur">识别全部未完成的 '+bad+' 页</button>':'')+T('pbImg','显示原图（图文分开）')+T('pbTxt','图上点读时显示下方文字')+T('pbZh','默认显示中文')+T('pbAuto','点词自动 AI 解析')+'</div>')},
 pbtg(e){const k=e.dataset.k;C.ui[k]=onf(k)?0:1;saveC();if(k==='pbImg'&&onf(k))loadImg();rdr(1);A.pbmenu()},
 pbocrcur(){const b=curBk();closeSheet();if(b)ocrBook(b)},
 pbre(){const b=curBk(),pg=curPg();closeSheet();if(!b||!pg)return;ocrPage(b,pg).catch(x=>toast(x.message==='noai'?noai:x.message))},
 pbedit(){const pg=curPg();if(!pg)return;sheet('<h2>编辑第 '+(RD.i+1)+' 页文字</h2><p class="mu sm">每行一段。修改后原有翻译会保留（文字未变的段落），新增或改动的段落点「译」重新翻译。</p><textarea id="pbe" style="min-height:220px" lang="de">'+esc((pg.paras||[]).map(p=>p.de).join('\n'))+'</textarea><div class="row"><button class="g" data-a="clrno">取消</button><button class="p g" data-a="pbesave">保存</button></div>')},
-async pbesave(){const b=curBk(),pg=curPg();if(!b||!pg)return;const old=pg.paras||[];pg.paras=$('#pbe').value.split('\n').map(s=>s.trim()).filter(Boolean).map(de=>{const o=old.find(p=>p.de===de);return{de,zh:o?o.zh:''}});pg.st='ok';pg.err='';try{await putBook(b)}catch(x){toast('保存失败：'+x.message)}closeSheet();rdr(1)}
+async pbesave(){const b=curBk(),pg=curPg();if(!b||!pg)return;const old=pg.paras||[];pg.paras=$('#pbe').value.split('\n').map(s=>s.trim()).filter(Boolean).map(de=>{const o=old.find(p=>p.de===de);return o?{de,zh:o.zh,ax:o.ax,ay:o.ay}:{de,zh:''}});pg.st='ok';pg.err='';try{await putBook(b)}catch(x){toast('保存失败：'+x.message)}closeSheet();rdr(1)}
 });
 load().then(()=>{if(S.tab===4&&!S.pbsub)render()});
 return{}})();
