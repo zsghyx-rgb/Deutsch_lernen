@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>德语助手</title><meta name="app-version" content="v46"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>德语助手</title><meta name="app-version" content="v47"><meta name="theme-color" content="#1f5f8b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f4ee;--card:#fffdf8;--tx:#23282c;--mu:#6b7378;--ln:#e2ddd0;--pr:#1f5f8b;--ok:#2e7d4f;--hl:#fff3c4;--er:#b3392f}
 :root[data-t=dark]{--bg:#14191d;--card:#1c2329;--tx:#e8e6df;--mu:#98a1a7;--ln:#2d363d;--pr:#5aa6d6;--ok:#58b27a;--hl:#4a4217;--er:#e27a70}
@@ -117,19 +117,20 @@ details.card summary{cursor:pointer;font-family:system-ui,sans-serif}details.car
 #pb .pbfv{font-size:12px;color:var(--mu);min-width:20px;text-align:center;font-family:system-ui}
 #pb .bar{border-radius:0;height:3px}
 #pb .pbbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:1100px;margin:0 auto;padding:10px 14px 24px}
-.pbiw{overflow:auto;border-radius:10px;background:var(--ln);max-height:42vh;cursor:zoom-in;margin-bottom:10px}
-.pbiw img{display:block;margin:0 auto;max-width:100%;max-height:42vh;object-fit:contain;min-height:60px}
+.pbmain{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1100px;margin:0 auto}.pbmain>.pbiw{flex:none;margin:8px 14px 0}.pbmain>.pbbody{padding-top:6px}
+.pbiw{overflow:auto;border-radius:10px;background:var(--ln);max-height:40vh;cursor:zoom-in}
+.pbiw img{display:block;margin:0 auto;max-width:100%;max-height:40vh;object-fit:contain;min-height:60px}
 .pbiw.z{max-height:72vh;cursor:zoom-out}.pbiw.z img{max-width:none;max-height:none;width:220%}
-.pbpara{padding:8px 0;border-bottom:1px solid var(--ln)}.pbpara:last-child{border-bottom:0}
+.pbpara{padding:3px 0;border-bottom:1px solid var(--ln)}.pbpara:last-child{border-bottom:0}
 .pbrow{display:flex;gap:6px;align-items:flex-start}
-.pbs{flex:1;min-width:0;font-size:var(--pbfs);line-height:1.8;word-break:break-word}
-.pbbt{display:flex;flex-direction:column;align-items:center;flex:none}
-.pbbt button.i{min-width:36px;min-height:36px}.pbz{font-size:15px;font-weight:700}.pbz.on{background:var(--hl)!important;border-radius:8px}
+.pbs{flex:1;min-width:0;font-size:var(--pbfs);line-height:1.55;word-break:break-word}
+.pbbt{display:flex;flex-direction:row;align-items:center;flex:none}
+.pbbt button.i{min-width:34px;min-height:34px;padding:0 4px}.pbz{font-size:15px;font-weight:700}.pbz.on{background:var(--hl)!important;border-radius:8px}
 .pw{cursor:pointer;border-radius:4px;padding:1px 0;-webkit-tap-highlight-color:transparent}.pw:active,.pw.on{background:var(--hl)}
-.pbzh{font-size:calc(var(--pbfs)*.68);line-height:1.5;color:var(--mu);margin:2px 0 0}
+.pbzh{font-size:calc(var(--pbfs)*.68);line-height:1.5;color:var(--mu);margin:0 0 2px}
 #pb .pbbot{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
 #pb .pbbot button{flex:1;min-height:46px}
-@media(min-width:900px) and (orientation:landscape){#pb .pbbody{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.pbiw,.pbov{position:sticky;top:0;max-height:calc(100vh - 170px);margin:0}.pbiw img{max-height:calc(100vh - 170px)}.pbiw.z{max-height:calc(100vh - 170px)}.pbov{margin:0}}
+@media(min-width:900px) and (orientation:landscape){.pbmain{flex-direction:row;gap:20px;padding:10px 14px}.pbmain>.pbiw{flex:1;align-self:flex-start;margin:0;max-height:calc(100vh - 190px)}.pbmain>.pbiw img{max-height:calc(100vh - 190px)}.pbmain>.pbiw.z{max-height:calc(100vh - 190px)}.pbmain>.pbbody{flex:1;padding-top:0}}
 .pbmode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--ln)}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:9px;overflow:hidden}.seg button,button.seg1{min-height:30px;padding:0 10px;border:0;border-radius:0;font-size:13px;background:var(--card)}
 button.seg1{border:1px solid var(--ln);border-radius:9px}.seg button.on,button.seg1.on{background:var(--pr);color:#fff}
@@ -143,7 +144,7 @@ button.seg1{border:1px solid var(--ln);border-radius:9px}.seg button.on,button.s
 .pbstage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-user-select:none;user-select:none}
 .pbstage .pbov{margin:0;border-radius:0;max-width:none;flex:none;background:#000;position:relative}.pbstage .pbov img{width:100%;height:100%;object-fit:fill;min-height:0;-webkit-touch-callout:none}
 .pbcap{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:48%;overflow:auto;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 4px 18px #000a;z-index:3;-webkit-user-select:text;user-select:text}
-.pbcap[hidden]{display:none}.pbcap .pbs{font-size:calc(var(--pbfs)*.9);line-height:1.6}.pbcr{display:flex;gap:6px;align-items:flex-start}
+.pbcap[hidden]{display:none}.pbcap .pbs{font-size:calc(var(--pbfs)*.9);line-height:1.5}.pbcb{display:flex;align-items:center;gap:6px;margin-top:6px}.pbcb button{min-height:38px}.pbcb button.i{min-width:38px;padding:0 4px}.pbcb .sp{flex:1}
 </style></head><body>
 <div id="app"></div><nav><div id="nv"></div></nav><div id="ov"></div><div id="sh"></div><div id="ts"></div><button id="clr" data-a="qclear" aria-label="清除输入" hidden>✕</button><div id="kid" hidden></div><div id="pb" hidden></div>
 <script>
@@ -1347,7 +1348,8 @@ const rdm=()=>C.ui.pbRd==='dezh'?'dezh':'de',vw=()=>C.ui.pbView==='over'?'over':
 function dotH(p,i,n){const x=p.ax!=null?p.ax:.07,y=p.ay!=null?p.ay:(i+.5)/n*.9+.05;return '<button class="pbdot" data-a="pbsay" data-p="'+i+'" data-x="'+x+'" data-y="'+y+'"'+(p.fx?' data-fx="1"':'')+' style="left:'+(x*100).toFixed(2)+'%;top:'+(y*100).toFixed(2)+'%" aria-label="朗读第 '+(i+1)+' 句">'+(RD.adj?'<span>'+(i+1)+'</span>':SPKI.replace('width="22" height="22"','width="18" height="18"'))+'</button>'}
 const sg=(a,cur,arr)=>'<div class="seg">'+arr.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
 function fitImg(){if($('#pbstage'))return fitFull();const im=$('#pbimg'),w=$('#pbov');if(!im)return;const f=()=>{if(w){w.classList.add('ld');if(im.naturalWidth)w.style.maxWidth=Math.round(innerHeight*.8*im.naturalWidth/im.naturalHeight)+'px'}};if(im.complete&&im.naturalWidth)f();else im.onload=f}
-function capH(){const pg=curPg(),p=pg&&pg.paras&&pg.paras[RD.cap];if(!p)return '';return '<div class="pbcr"><div class="pbs" lang="de">'+wordsH(p.de,RD.cap)+'</div><div class="pbbt"><button class="i" data-a="pbsay" data-p="'+RD.cap+'" aria-label="再读一遍">'+SPKI+'</button><button class="i pbz'+(RD.capZh?' on':'')+'" data-a="pbcz" aria-label="翻译成中文">译</button><button class="i" data-a="pbcx" aria-label="关闭">✕</button></div></div>'+(RD.capZh?'<div class="pbzh" lang="zh">'+(p.zh?esc(p.zh):'翻译中…')+'</div>':'')+'<p class="mu xs" style="margin:6px 0 0">点单词查看意思</p>'}
+function capH(){const pg=curPg(),i=RD.cap,p=pg&&pg.paras&&pg.paras[i];if(!p)return '';const n=pg.paras.length;
+return '<div class="pbs" lang="de">'+wordsH(p.de,i)+'</div>'+(RD.capZh?'<div class="pbzh" lang="zh" style="margin-top:2px">'+(p.zh?esc(p.zh):'翻译中…')+'</div>':'')+'<div class="pbcb"><button class="i" data-a="pbsay" data-p="'+i+'" aria-label="再读一遍">'+SPKI+'</button><button class="i pbz'+(RD.capZh?' on':'')+'" data-a="pbcz" aria-label="翻译成中文">译</button><span class="sp"></span><span class="mu xs">'+(i+1)+'/'+n+'</span><button data-a="pbcprev" '+(i?'':'disabled')+'>‹ 上一句</button><button class="p" data-a="pbcnext">下一句 ›</button><button class="i" data-a="pbcx" aria-label="关闭">✕</button></div>'}
 function updCap(){const c=$('#pbcap');if(!c)return;if(RD.cap==null||RD.adj){c.hidden=true;c.innerHTML='';return}c.hidden=false;c.innerHTML=capH()}
 function spread(){const w=$('#pbov');if(!w||RD.adj)return;const W=w.clientWidth,H=w.clientHeight;if(!W||!H)return;const D=(C.ui.pbDot||22)+3,P=[...w.querySelectorAll('.pbdot')].map(d=>({d,x:+d.dataset.x*W,y:+d.dataset.y*H,f:d.dataset.fx==='1'}));
 for(let it=0;it<60;it++){let mv=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=D)continue;mv=1;if(d<.5){dx=0;dy=1;d=1}const u=(D-d)/2+.5,ux=dx/d*u,uy=dy/d*u,fa=a.f?0:1,fb=b.f?0:1,t=(fa+fb)||1;b.x+=ux*2*fb/t;b.y+=uy*2*fb/t;a.x-=ux*2*fa/t;a.y-=uy*2*fa/t}if(!mv)break}
@@ -1368,7 +1370,7 @@ if(!ov||onf('pbTxt'))pg.paras.forEach((p,i)=>{const sz=RD.zh[i]!==undefined?RD.z
 else if(pg.st==='run')t+='<p class="mu">识别中…</p>';
 else if(pg.st==='ok')t+='<p class="mu">这一页没有识别到文字。</p><button data-a="pbedit">手动输入</button>';
 else t+='<p class="mu">'+(pg.err?esc(pg.err):'这一页还没有识别文字')+'</p><div class="row"><button class="p" data-a="pbre">识别本页</button><button data-a="pbedit">手动输入</button></div>';
-el.innerHTML='<div class="pbtop"><button data-a="pbclose">‹ 书架</button><div class="g pbtt">'+esc(b.title)+' <span class="mu">'+(RD.i+1)+'/'+n+'</span></div><button class="i" data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv">'+fs+'</span><button class="i" data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button class="i" data-a="pbmenu" aria-label="更多">☰</button></div><div class="bar"><i style="width:'+((RD.i+1)/n*100)+'%"></i></div><div class="pbmode">'+sg('pbview',vw(),[['under','图文分开'],['over','图上点读']])+sg('pbrd',rdm(),[['de','读德语'],['dezh','德语+中文']])+(ov&&has?'<button class="seg1'+(RD.adj?' on':'')+'" data-a="pbadj">调整位置</button>':'')+'</div><div class="pbbody" id="pbbody">'+body+t+'</div></div><div class="pbbot"><button data-a="pbprev" '+(RD.i?'':'disabled')+'>‹ 上一页</button><button class="p" id="pbplay" data-a="pbplay">'+(S.playing?'⏹ 停止':'🔊 朗读本页')+'</button><button data-a="pbnext" '+(RD.i<n-1?'':'disabled')+'>下一页 ›</button></div>';
+el.innerHTML='<div class="pbtop"><button data-a="pbclose">‹ 书架</button><div class="g pbtt">'+esc(b.title)+' <span class="mu">'+(RD.i+1)+'/'+n+'</span></div><button class="i" data-a="pbfs" data-d="-2" aria-label="缩小字体">A−</button><span class="pbfv" id="pbfv">'+fs+'</span><button class="i" data-a="pbfs" data-d="2" aria-label="放大字体">A+</button><button class="i" data-a="pbmenu" aria-label="更多">☰</button></div><div class="bar"><i style="width:'+((RD.i+1)/n*100)+'%"></i></div><div class="pbmode">'+sg('pbview',vw(),[['under','图文分开'],['over','图上点读']])+sg('pbrd',rdm(),[['de','读德语'],['dezh','德语+中文']])+(ov&&has?'<button class="seg1'+(RD.adj?' on':'')+'" data-a="pbadj">调整位置</button>':'')+'</div><div class="pbmain">'+body+'<div class="pbbody" id="pbbody">'+t+'</div></div></div><div class="pbbot"><button data-a="pbprev" '+(RD.i?'':'disabled')+'>‹ 上一页</button><button class="p" id="pbplay" data-a="pbplay">'+(S.playing?'⏹ 停止':'🔊 朗读本页')+'</button><button data-a="pbnext" '+(RD.i<n-1?'':'disabled')+'>下一页 ›</button></div>';
 const nb=$('#pbbody');if(nb&&keep)nb.scrollTop=top;fitImg()}
 async function loadImg(){const b=curBk(),pg=curPg(),i=RD&&RD.i;if(!b)return;if(RD.url){URL.revokeObjectURL(RD.url);RD.url=''}if(!(onf('pbImg')||vw()==='over'))return;try{const bl=await getImg(b.id+':'+pg.id);if(!bl||!RD||RD.i!==i)return;RD.url=URL.createObjectURL(bl);const im=$('#pbimg');if(im){im.src=RD.url;fitImg()}}catch(e){}}
 async function rotPage(dir){const b=curBk(),pg=curPg();if(!b||!pg)return;try{const bl=await getImg(b.id+':'+pg.id);if(!bl)throw E('图片丢失');const im=await imgEl(bl),w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=h;cv.height=w;const c=cv.getContext('2d');
@@ -1411,6 +1413,8 @@ pbdots(){C.ui.pbDots=onf('pbDots')?0:1;saveC();rdr(1);toast(onf('pbDots')?'已�
 pbdsz(){const i=DSZ.indexOf(C.ui.pbDot||22);C.ui.pbDot=DSZ[(i+1)%DSZ.length];saveC();el.style.setProperty('--dot',C.ui.pbDot+'px');fitImg();A.pbmenu()},
 pbadj(){closeSheet();RD.adj=!RD.adj;RD.cap=null;rdr(1)},
 async pbcz(){const pg=curPg(),p=pg&&pg.paras[RD.cap];if(!p)return;RD.capZh=!RD.capZh;updCap();if(RD.capZh&&!p.zh){const i=RD.cap;try{p.zh=await transText(p.de);await putBook(curBk())}catch(x){toast(x.message==='noai'?'翻译失败':x.message);RD.capZh=0}if(RD&&RD.cap===i)updCap()}},
+pbcnext(){const pg=curPg(),b=curBk(),i=(RD.cap==null?-1:RD.cap)+1;if(pg.paras&&i<pg.paras.length)return sayOne(i);if(RD.i<b.pages.length-1){go(RD.i+1);const np=curPg();if(np.paras&&np.paras.length)sayOne(0);else toast('下一页还没有识别文字')}else toast('已经是最后一句了')},
+pbcprev(){const i=(RD.cap==null?0:RD.cap)-1;if(i>=0)sayOne(i)},
 pbcx(){RD.cap=null;updCap();el.querySelectorAll('.pbdot.on').forEach(x=>x.classList.remove('on'))},
 pbrdt(){C.ui.pbRd=rdm()==='dezh'?'de':'dezh';saveC();A.pbmenu()},
 pbnew(){S.pbsub='new';S.pbadd=null;S.pbs=[];render()},
